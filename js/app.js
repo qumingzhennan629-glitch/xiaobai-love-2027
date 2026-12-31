@@ -3,6 +3,7 @@
 
   const PL = global.PuppyLove;
   const DB = PL.DB;
+  const CL = PL.Cloud;
   const FW = PL.Fireworks;
 
   const state = {
@@ -19,7 +20,9 @@
     quoteIndex: 0,
     blessingIndex: -1,
     hasAutoCelebrated: false,
-    fireworks: null
+    fireworks: null,
+    lastCloudStamp: '',
+    isSyncing: false
   };
 
   function $(id) {
@@ -194,6 +197,7 @@
     if (state.fireworks) state.fireworks.stop();
   }
 
+  let hugPushTimer = null;
   async function handleHugPuppy() {
     state.settings.hugCount = (state.settings.hugCount || 520) + 1;
     $('hugCount').textContent = state.settings.hugCount;
@@ -203,6 +207,12 @@
     spawnHearts($('btnHugPuppy'), 7);
     FW.playGentleChime(659.25);
     await DB.saveSettings(state.settings);
+    if (CL && CL.isConnected()) {
+      clearTimeout(hugPushTimer);
+      hugPushTimer = setTimeout(() => {
+        CL.pushSettings(state.settings).catch(() => {});
+      }, 500);
+    }
   }
 
   PL.AppCore = {
@@ -230,6 +240,7 @@
 
   const PL = global.PuppyLove;
   const DB = PL.DB;
+  const CL = PL.Cloud;
   const FW = PL.Fireworks;
   const C = PL.AppCore;
   const { state, $, escapeHtml, todayISO, showToast, spawnHearts, openModal, closeModal, switchTab } = C;
@@ -509,6 +520,7 @@
         await DB.saveWish(w);
         state.wishes.sort((a, b) => (a.done === b.done ? a.createdAt - b.createdAt : a.done ? 1 : -1));
         renderWishes();
+        if (CL && CL.isConnected()) CL.pushWish(w).catch(() => showToast('本地已保存，云端同步稍后重试'));
       });
     });
 
@@ -519,6 +531,7 @@
         state.wishes = state.wishes.filter((w) => w.id !== id);
         renderWishes();
         C.renderStats();
+        if (CL && CL.isConnected()) CL.deleteWish(id).catch(() => {});
       });
     });
   }
@@ -531,6 +544,80 @@
     renderLetter();
     renderWishes();
     C.updateTimers();
+    updateCloudUI();
+  }
+
+  function updateCloudUI() {
+    const room = CL && CL.getRoom();
+    const quickBtn = $('btnCloudQuick');
+    const statusText = $('cloudStatusText');
+    const connectRow = $('cloudConnectRow');
+    const actionsRow = $('cloudConnectedActions');
+    if (room) {
+      quickBtn.textContent = '🟢';
+      quickBtn.title = '云同步已开启（点击查看）';
+      statusText.textContent = `已连接双人云同步（当前口令：${room.label}）。你和小白在任意设备修改都会自动实时同步 ✨`;
+      connectRow.classList.add('hidden');
+      actionsRow.classList.remove('hidden');
+    } else {
+      quickBtn.textContent = '☁️';
+      quickBtn.title = '开启双人云同步';
+      statusText.textContent = '未开启。你和小白输入同一个专属口令（至少 4 位），以后照片、随笔、情书、气泡情话和贴贴次数都会自动双向同步！';
+      connectRow.classList.remove('hidden');
+      actionsRow.classList.add('hidden');
+    }
+  }
+
+  async function applyCloudPayload(cloudData) {
+    if (!cloudData) return;
+    if (cloudData.settings) {
+      state.settings = { ...PL.DEFAULT_SETTINGS, ...cloudData.settings };
+    }
+    state.memories = [...(cloudData.memories || [])].sort(
+      (a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt
+    );
+    state.essays = [...(cloudData.essays || [])].sort((a, b) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      return (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt;
+    });
+    state.wishes = [...(cloudData.wishes || [])].sort((a, b) =>
+      a.done === b.done ? a.createdAt - b.createdAt : a.done ? 1 : -1
+    );
+    await DB.importAll({
+      settings: state.settings,
+      memories: state.memories,
+      essays: state.essays,
+      wishes: state.wishes
+    });
+    state.lastCloudStamp = cloudData.latestStamp || '';
+    refreshAll();
+  }
+
+  async function pullFromCloudQuiet(showFeedback) {
+    if (!CL || !CL.isConnected() || state.isSyncing) return;
+    state.isSyncing = true;
+    try {
+      const cloudData = await CL.fetchAllFromCloud();
+      if (cloudData && (showFeedback || cloudData.latestStamp !== state.lastCloudStamp)) {
+        await applyCloudPayload(cloudData);
+        if (showFeedback) showToast('已与云端同步到最新 ☁️✨');
+      } else if (!cloudData) {
+        await CL.pushAll({
+          settings: state.settings,
+          memories: state.memories,
+          essays: state.essays,
+          wishes: state.wishes
+        });
+        if (showFeedback) showToast('已把当前内容同步到云端 ☁️');
+      } else if (showFeedback) {
+        showToast('已经是最新内容啦 ✨');
+      }
+    } catch (err) {
+      if (showFeedback) showToast(err.message || '同步失败，请检查网络');
+    } finally {
+      state.isSyncing = false;
+    }
   }
 
   function bindEvents() {
@@ -594,7 +681,7 @@
       showToast('正在处理照片…');
       for (const file of files) {
         try {
-          const dataUrl = await DB.compressImageFile(file, 1280, 0.82);
+          const dataUrl = await DB.compressImageFile(file, 1024, 0.72);
           state.draftPhotos.push(dataUrl);
         } catch (err) {
           showToast(err.message || '有照片读取失败');
@@ -629,6 +716,7 @@
       renderMemories();
       C.renderStats();
       showToast('回忆已保存 📸');
+      if (CL && CL.isConnected()) CL.pushMemory(record).catch(() => showToast('云端上传失败，已保存在本地'));
     });
 
     $('btnDeleteMemory').addEventListener('click', async () => {
@@ -640,6 +728,7 @@
       renderMemories();
       C.renderStats();
       showToast('已删除');
+      if (CL && CL.isConnected()) CL.deleteMemory(id).catch(() => {});
     });
 
     // 随笔筛选与保存
@@ -679,6 +768,7 @@
       renderEssays();
       C.renderStats();
       showToast('随笔已收进手账本 ✍️');
+      if (CL && CL.isConnected()) CL.pushEssay(record).catch(() => showToast('云端上传失败，已保存在本地'));
     });
 
     $('btnDeleteEssay').addEventListener('click', async () => {
@@ -690,6 +780,7 @@
       renderEssays();
       C.renderStats();
       showToast('已删除');
+      if (CL && CL.isConnected()) CL.deleteEssay(id).catch(() => {});
     });
 
     // 情书信封
@@ -720,6 +811,7 @@
       renderLetter();
       closeModal('modalLetter');
       showToast('跨年情书已更新 💌');
+      if (CL && CL.isConnected()) CL.pushSettings(state.settings).catch(() => showToast('云端同步失败，已保存在本地'));
     });
 
     // 祝福签 & 2027清单
@@ -735,6 +827,7 @@
       renderWishes();
       C.renderStats();
       showToast('已加入 2027 清单 🌟');
+      if (CL && CL.isConnected()) CL.pushWish(w).catch(() => {});
     });
 
     // 设置与备份
@@ -752,9 +845,44 @@
       }
     };
     $('btnOpenSettings').addEventListener('click', () => openSettingsWithQuotes(false));
+    $('btnCloudQuick').addEventListener('click', () => openSettingsWithQuotes(false));
     $('puppyQuote').title = '点击修改小狗情话';
     $('puppyQuote').style.cursor = 'pointer';
     $('puppyQuote').addEventListener('click', () => openSettingsWithQuotes(true));
+    $('btnCloudConnect').addEventListener('click', async () => {
+      const passcode = $('inputCloudPasscode').value.trim();
+      if (passcode.length < 4) {
+        showToast('口令至少需要 4 位字符哦');
+        return;
+      }
+      showToast('正在连接云端…');
+      try {
+        const res = await CL.connect(passcode, {
+          settings: state.settings,
+          memories: state.memories,
+          essays: state.essays,
+          wishes: state.wishes
+        });
+        $('inputCloudPasscode').value = '';
+        if (res.mode === 'pulled') {
+          await applyCloudPayload(res.data);
+          showToast('已拉取对方的全部内容 ☁️❤️');
+        } else {
+          updateCloudUI();
+          showToast('已创建专属云空间并上传当前内容 ✨');
+        }
+      } catch (err) {
+        showToast(err.message || '连接失败，请检查网络');
+      }
+    });
+    $('btnCloudSyncNow').addEventListener('click', () => pullFromCloudQuiet(true));
+    $('btnCloudDisconnect').addEventListener('click', () => {
+      if (!confirm('断开后将不再自动同步（云端和本地已有内容都会保留）。确定断开吗？')) return;
+      CL.disconnect();
+      state.lastCloudStamp = '';
+      updateCloudUI();
+      showToast('已断开云同步');
+    });
     $('formSettings').addEventListener('submit', async (e) => {
       e.preventDefault();
       state.settings.hisName = $('setHisName').value.trim() || '鸡毛';
@@ -770,6 +898,7 @@
       closeModal('modalSettings');
       refreshAll();
       showToast('设置已保存 🐾');
+      if (CL && CL.isConnected()) CL.pushSettings(state.settings).catch(() => showToast('云端同步失败，已保存在本地'));
     });
     $('btnExportBackup').addEventListener('click', async () => {
       const payload = await DB.exportAll();
@@ -795,6 +924,9 @@
         refreshAll();
         closeModal('modalSettings');
         showToast('备份恢复成功 ✨');
+        if (CL && CL.isConnected()) {
+          CL.pushAll(data).catch(() => {});
+        }
       } catch (err) {
         showToast(err.message || '导入失败，请检查文件');
       }
@@ -811,6 +943,19 @@
     bindEvents();
     refreshAll();
     setInterval(C.updateTimers, 1000);
+
+    if (CL && CL.isConnected()) {
+      pullFromCloudQuiet(false);
+    }
+    setInterval(() => {
+      if (!document.hidden && CL && CL.isConnected()) pullFromCloudQuiet(false);
+    }, 8000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && CL && CL.isConnected()) pullFromCloudQuiet(false);
+    });
+    global.addEventListener('online', () => {
+      if (CL && CL.isConnected()) pullFromCloudQuiet(false);
+    });
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

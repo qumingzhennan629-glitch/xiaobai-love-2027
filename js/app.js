@@ -101,6 +101,16 @@
     global.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function getPuppyQuotes() {
+    const custom = Array.isArray(state.settings.puppyQuotes)
+      ? state.settings.puppyQuotes.map((q) => String(q || '').trim()).filter(Boolean)
+      : [];
+    const base = custom.length ? custom : PL.PUPPY_QUOTES;
+    return base.map((q) =>
+      q.replace(/鸡毛/g, state.settings.hisName).replace(/小白/g, state.settings.herName)
+    );
+  }
+
   function renderBranding() {
     const s = state.settings;
     $('brandHis').textContent = s.hisName;
@@ -109,6 +119,8 @@
     $('labelHer').textContent = s.herName;
     $('startDateChip').textContent = (s.startDate || '2026-04-01').replace(/-/g, '.');
     $('hugCount').textContent = s.hugCount || 520;
+    const quotes = getPuppyQuotes();
+    $('puppyQuote').textContent = quotes[state.quoteIndex % quotes.length];
     $('envelopeLabel').textContent = `${s.loveLetterTitle} · 跨年亲启`;
     document.title = `${s.hisName} & ${s.herName} · 2027 跨年小窝`;
     renderStats();
@@ -185,10 +197,9 @@
   async function handleHugPuppy() {
     state.settings.hugCount = (state.settings.hugCount || 520) + 1;
     $('hugCount').textContent = state.settings.hugCount;
-    state.quoteIndex = (state.quoteIndex + 1) % PL.PUPPY_QUOTES.length;
-    $('puppyQuote').textContent = PL.PUPPY_QUOTES[state.quoteIndex]
-      .replace(/鸡毛/g, state.settings.hisName)
-      .replace(/小白/g, state.settings.herName);
+    const quotes = getPuppyQuotes();
+    state.quoteIndex = (state.quoteIndex + 1) % quotes.length;
+    $('puppyQuote').textContent = quotes[state.quoteIndex];
     spawnHearts($('btnHugPuppy'), 7);
     FW.playGentleChime(659.25);
     await DB.saveSettings(state.settings);
@@ -204,6 +215,7 @@
     openModal,
     closeModal,
     switchTab,
+    getPuppyQuotes,
     renderBranding,
     renderStats,
     updateTimers,
@@ -726,17 +738,34 @@
     });
 
     // 设置与备份
-    $('btnOpenSettings').addEventListener('click', () => {
+    const openSettingsWithQuotes = (focusQuotes) => {
       $('setHisName').value = state.settings.hisName;
       $('setHerName').value = state.settings.herName;
       $('setStartDate').value = state.settings.startDate;
+      const savedQuotes = Array.isArray(state.settings.puppyQuotes) && state.settings.puppyQuotes.length
+        ? state.settings.puppyQuotes
+        : PL.PUPPY_QUOTES;
+      $('setPuppyQuotes').value = savedQuotes.join('\n');
       openModal('modalSettings');
-    });
+      if (focusQuotes) {
+        setTimeout(() => $('setPuppyQuotes').focus(), 220);
+      }
+    };
+    $('btnOpenSettings').addEventListener('click', () => openSettingsWithQuotes(false));
+    $('puppyQuote').title = '点击修改小狗情话';
+    $('puppyQuote').style.cursor = 'pointer';
+    $('puppyQuote').addEventListener('click', () => openSettingsWithQuotes(true));
     $('formSettings').addEventListener('submit', async (e) => {
       e.preventDefault();
       state.settings.hisName = $('setHisName').value.trim() || '鸡毛';
       state.settings.herName = $('setHerName').value.trim() || '小白';
       state.settings.startDate = $('setStartDate').value || '2026-04-01';
+      const rawQuotes = $('setPuppyQuotes').value
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      state.settings.puppyQuotes = rawQuotes;
+      state.quoteIndex = 0;
       await DB.saveSettings(state.settings);
       closeModal('modalSettings');
       refreshAll();

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFBF2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小白的小窝" />
+  <title>鸡毛 &amp; 小白 · 2027 跨年小窝</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <img src="./images/app-icon.jpg" alt="线条小狗头像" class="brand-avatar" />
+        <div class="brand-text">
+          <span class="brand-title"><span id="brandHis">鸡毛</span> &amp; <span id="brandHer">小白</span></span>
+          <span class="brand-sub">2026 → 2027 跨年专属小窝</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnLaunchFireworks" type="button" title="放烟花" aria-label="放烟花">🎆</button>
+        <button class="icon-btn" id="btnOpenSettings" type="button" title="设置与备份" aria-label="设置与备份">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 主内容滚动区 -->
+    <main class="main-content" id="mainContent">
+      <!-- 1. 跨年小窝（首页） -->
+      <section class="tab-view active" id="view-home" data-tab="home">
+        <!-- 主视觉插画 -->
+        <div class="hero-card">
+          <img src="./images/hero-newyear.jpg" alt="小白和鸡毛一起看跨年烟花" class="hero-img" />
+          <div class="hero-badge">🐾 2027 新年限定</div>
+          <div class="hero-overlay">
+            <p class="hero-eyebrow">从 4月1日 开始的每一天</p>
+            <h1 class="hero-title">和小白一起跨向 2027</h1>
+          </div>
+        </div>
+
+        <!-- 在一起计时卡片 -->
+        <div class="card love-counter-card">
+          <div class="card-head-row">
+            <div class="couple-names">
+              <span class="name-pill his" id="labelHis">鸡毛</span>
+              <span class="heart-beat" aria-hidden="true">❤️</span>
+              <span class="name-pill her" id="labelHer">小白</span>
+            </div>
+            <span class="start-date-chip" id="startDateChip">2026.04.01</span>
+          </div>
+          <p class="counter-caption">我们已经甜甜地在一起</p>
+          <div class="days-hero">
+            <span class="days-num" id="loveDays">0</span>
+            <span class="days-unit">天</span>
+          </div>
+          <div class="sub-timer" id="loveSubTimer">00 时 00 分 00 秒</div>
+          <div class="milestone-row">
+            <span id="milestoneText">下一站：一周年纪念日</span>
+            <span class="milestone-pill" id="milestoneRemain">倒计时中</span>
+          </div>
+        </div>
+
+        <!-- 跨年倒计时卡片 -->
+        <div class="card countdown-card">
+          <div class="countdown-head">
+            <div>
+              <span class="section-tag">✨ 跨年倒计时</span>
+              <h2 class="card-title-sm" id="countdownTitle">距离 2027 年还有</h2>
+            </div>
+            <button class="pill-btn fireworks-pill" id="btnCardFireworks" type="button">点我放烟花</button>
+          </div>
+          <div class="countdown-grid" id="countdownGrid">
+            <div class="cd-box">
+              <span class="cd-num" id="cdHours">00</span>
+              <span class="cd-label">时</span>
+            </div>
+            <span class="cd-sep">:</span>
+            <div class="cd-box">
+              <span class="cd-num" id="cdMinutes">00</span>
+              <span class="cd-label">分</span>
+            </div>
+            <span class="cd-sep">:</span>
+            <div class="cd-box">
+              <span class="cd-num" id="cdSeconds">00</span>
+              <span class="cd-label">秒</span>
+            </div>
+          </div>
+          <p class="countdown-note" id="countdownNote">今晚零点，把第一个拥抱留给小白 🎆</p>
+        </div>
+
+        <!-- 小狗贴贴互动卡片 -->
+        <div class="card hug-card">
+          <img src="./images/couple-hug.jpg" alt="线条小狗贴贴" class="hug-img" />
+          <div class="hug-info">
+            <p class="hug-bubble" id="puppyQuote">汪！鸡毛超级超级喜欢小白！❤️</p>
+            <div class="hug-actions">
+              <button class="primary-btn hug-btn" id="btnHugPuppy" type="button">
+                🐾 贴贴抱抱 (<span id="hugCount">520</span>)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 快捷入口 -->
+        <div class="quick-grid">
+          <button class="quick-card" type="button" data-goto="memories">
+            <span class="quick-icon">📸</span>
+            <span class="quick-title">传一张合照</span>
+            <span class="quick-sub" id="statMemories">已收藏 3 段经历</span>
+          </button>
+          <button class="quick-card" type="button" data-goto="essays">
+            <span class="quick-icon">✍️</span>
+            <span class="quick-title">写一句随笔</span>
+            <span class="quick-sub" id="statEssays">已记录 2 篇心情</span>
+          </button>
+          <button class="quick-card" type="button" data-goto="wishes">
+            <span class="quick-icon">💌</span>
+            <span class="quick-title">拆跨年情书</span>
+            <span class="quick-sub" id="statWishes">6 个新年心愿</span>
+          </button>
+          <button class="quick-card" type="button" id="btnQuickBlessing">
+            <span class="quick-icon">🧧</span>
+            <span class="quick-title">抽新年签</span>
+            <span class="quick-sub">给小白的专属祝福</span>
+          </button>
+        </div>
+
+        <footer class="home-footer">
+          <p>🐾 本应用数据保存在你的设备本地，可在右上角设置里随时导出备份</p>
+        </footer>
+      </section>
+
+      <!-- 2. 照片与经历 -->
+      <section class="tab-view" id="view-memories" data-tab="memories">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">📸 照片与经历</h2>
+            <p class="page-desc">把和小白的每次心动都装进拍立得里</p>
+          </div>
+          <div class="view-toggle" role="tablist" aria-label="视图切换">
+            <button class="toggle-btn active" id="btnViewTimeline" type="button">时光轴</button>
+            <button class="toggle-btn" id="btnViewGrid" type="button">照片墙</button>
+          </div>
+        </div>
+
+        <div class="filter-scroll" id="memoryTagFilters">
+          <!-- JS 渲染标签筛选 -->
+        </div>
+
+        <div id="memoriesContainer" class="memories-timeline">
+          <!-- JS 渲染回忆卡片 / 照片墙 -->
+        </div>
+      </section>
+
+      <!-- 3. 温馨随笔 -->
+      <section class="tab-view" id="view-essays" data-tab="essays">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">✍️ 温馨随笔</h2>
+            <p class="page-desc">写给彼此的日常碎碎念与悄悄话</p>
+          </div>
+        </div>
+
+        <div class="banner-mini">
+          <img src="./images/puppy-diary.jpg" alt="小狗拍拍与写日记" class="banner-mini-img" />
+          <div class="banner-mini-text">
+            <strong>小狗手账本</strong>
+            <span>想到什么就记下来，以后慢慢翻看</span>
+          </div>
+        </div>
+
+        <div class="filter-scroll" id="essayAuthorFilters">
+          <button class="chip active" data-author="all" type="button">全部随笔</button>
+          <button class="chip" data-author="jimao" type="button">🐶 鸡毛写的</button>
+          <button class="chip" data-author="xiaobai" type="button">🤍 小白写的</button>
+        </div>
+
+        <div id="essaysContainer" class="essays-list">
+          <!-- JS 渲染随笔列表 -->
+        </div>
+      </section>
+
+      <!-- 4. 爱与祝福 -->
+      <section class="tab-view" id="view-wishes" data-tab="wishes">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">💌 爱与祝福</h2>
+            <p class="page-desc">来自鸡毛的 2027 跨年偏爱与心愿</p>
+          </div>
+        </div>
+
+        <!-- 可拆封情书卡片 -->
+        <div class="card letter-stage-card">
+          <img src="./images/love-letter-puppies.jpg" alt="小狗送情书" class="letter-illus" />
+          <div class="envelope-wrap" id="envelopeWrap">
+            <div class="envelope-sealed" id="envelopeSealed">
+              <div class="envelope-flap"></div>
+              <div class="envelope-body">
+                <span class="wax-seal">❤️</span>
+                <p class="envelope-label" id="envelopeLabel">致我最爱的小白 · 跨年亲启</p>
+                <button class="primary-btn" id="btnOpenLetter" type="button">点击拆开信封</button>
+              </div>
+            </div>
+            <article class="letter-paper hidden" id="letterPaper">
+              <div class="letter-paper-head">
+                <h3 id="letterTitle">致我最爱的小白</h3>
+                <button class="text-btn" id="btnEditLetter" type="button">✏️ 修改</button>
+              </div>
+              <div class="letter-body" id="letterBody"></div>
+              <div class="letter-sign-block">
+                <p class="letter-sign" id="letterSign">永远爱你的鸡毛</p>
+                <p class="letter-date" id="letterDate">2026年12月31日 · 跨年夜</p>
+              </div>
+              <div class="letter-actions-row">
+                <button class="ghost-btn" id="btnFoldLetter" type="button">收起信封</button>
+                <button class="primary-btn" id="btnLetterFireworks" type="button">🎆 放一场烟花</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 2027 祝福盲盒签 -->
+        <div class="card blessing-card">
+          <div class="card-head-row">
+            <div>
+              <span class="section-tag">🧧 2027 祝福签</span>
+              <h3 class="card-title-sm" id="blessingTitle">抽一支给小白的新年好签</h3>
+            </div>
+            <span class="blessing-tag-pill" id="blessingTag">待抽取</span>
+          </div>
+          <p class="blessing-text" id="blessingText">
+            每抽一次，都是鸡毛提前攒好送给小白的 2027 小祝福 ✨
+          </p>
+          <button class="secondary-btn full-width" id="btnDrawBlessing" type="button">✨ 抽一支新年祝福签</button>
+        </div>
+
+        <!-- 2027 一起想做的小事清单 -->
+        <div class="card wish-list-card">
+          <div class="card-head-row">
+            <div>
+              <span class="section-tag">🌟 2027 清单</span>
+              <h3 class="card-title-sm">一起想做的小事</h3>
+            </div>
+            <span class="wish-progress" id="wishProgress">0 / 6</span>
+          </div>
+          <form class="wish-add-form" id="wishAddForm">
+            <input type="text" id="wishInput" placeholder="加一个 2027 和小白想做的事…" maxlength="60" />
+            <button class="primary-btn small-btn" type="submit">添加</button>
+          </form>
+          <ul class="wish-items" id="wishListContainer">
+            <!-- JS 渲染清单 -->
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- 悬浮新增按钮（在相册/随笔页显示） -->
+    <button class="fab hidden" id="btnFab" type="button" aria-label="新增记录">＋</button>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" type="button" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">小窝</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="memories">
+        <span class="nav-icon">📸</span>
+        <span class="nav-label">回忆</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="essays">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-label">随笔</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="wishes">
+        <span class="nav-icon">💌</span>
+        <span class="nav-label">祝福</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 飘落爱心层 -->
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 全屏烟花遮罩层 -->
+  <div class="fireworks-overlay hidden" id="fireworksOverlay">
+    <canvas id="fireworksCanvas"></canvas>
+    <div class="fireworks-hud">
+      <p class="fw-kicker">✨ 2026 → 2027 ✨</p>
+      <h2 class="fw-title">小白新年快乐！</h2>
+      <p class="fw-sub">点击屏幕任意位置放烟花 · 从 4月1日 到永远</p>
+      <button class="fw-close-btn" id="btnCloseFireworks" type="button">收下烟花，回到小窝</button>
+    </div>
+  </div>
+
+  <!-- 弹窗：新增/编辑回忆与照片 -->
+  <div class="modal-backdrop hidden" id="modalMemory" role="dialog" aria-modal="true" aria-labelledby="modalMemoryTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalMemoryTitle">📸 记录新回忆</h3>
+        <button class="icon-close" type="button" data-close="modalMemory" aria-label="关闭">✕</button>
+      </div>
+      <form id="formMemory" class="modal-form">
+        <input type="hidden" id="memId" />
+        <label class="field">
+          <span>标题</span>
+          <input type="text" id="memTitle" placeholder="例如：跨年夜的第一顿火锅" maxlength="40" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>日期</span>
+            <input type="date" id="memDate" required />
+          </label>
+          <label class="field">
+            <span>分类</span>
+            <select id="memTag"></select>
+          </label>
+        </div>
+        <label class="field">
+          <span>地点（选填）</span>
+          <input type="text" id="memLocation" placeholder="例如：一起散步的江边" maxlength="30" />
+        </label>
+        <div class="field">
+          <span>上传照片（可多选）</span>
+          <label class="upload-zone" for="memPhotoInput">
+            <span>📷 点击从手机相册选择照片</span>
+            <input type="file" id="memPhotoInput" accept="image/*" multiple hidden />
+          </label>
+          <div class="photo-preview-grid" id="memPhotoPreview"></div>
+        </div>
+        <label class="field">
+          <span>写下当时的心情与故事</span>
+          <textarea id="memContent" rows="4" placeholder="记录这个值得珍藏的瞬间…"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="danger-btn hidden" id="btnDeleteMemory" type="button">删除</button>
+          <button class="primary-btn flex-1" type="submit">保存这段回忆</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：新增/编辑随笔 -->
+  <div class="modal-backdrop hidden" id="modalEssay" role="dialog" aria-modal="true" aria-labelledby="modalEssayTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalEssayTitle">✍️ 写一篇随笔</h3>
+        <button class="icon-close" type="button" data-close="modalEssay" aria-label="关闭">✕</button>
+      </div>
+      <form id="formEssay" class="modal-form">
+        <input type="hidden" id="essayId" />
+        <label class="field">
+          <span>标题（选填）</span>
+          <input type="text" id="essayTitle" placeholder="给今天的碎碎念起个小标题" maxlength="40" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>日期</span>
+            <input type="date" id="essayDate" required />
+          </label>
+          <label class="field">
+            <span>谁写的</span>
+            <select id="essayAuthor">
+              <option value="jimao">🐶 鸡毛</option>
+              <option value="xiaobai">🤍 小白</option>
+            </select>
+          </label>
+        </div>
+        <div class="field">
+          <span>今天的心情</span>
+          <div class="mood-picker" id="essayMoodPicker"></div>
+        </div>
+        <label class="field">
+          <span>随笔内容</span>
+          <textarea id="essayContent" rows="6" placeholder="写下想对 TA 说的话、今天的开心小事…" required></textarea>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="essayPinned" />
+          <span>置顶这篇随笔</span>
+        </label>
+        <div class="modal-actions">
+          <button class="danger-btn hidden" id="btnDeleteEssay" type="button">删除</button>
+          <button class="primary-btn flex-1" type="submit">保存随笔</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：编辑跨年情书 -->
+  <div class="modal-backdrop hidden" id="modalLetter" role="dialog" aria-modal="true" aria-labelledby="modalLetterHeading">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalLetterHeading">💌 编辑跨年情书</h3>
+        <button class="icon-close" type="button" data-close="modalLetter" aria-label="关闭">✕</button>
+      </div>
+      <form id="formLetter" class="modal-form">
+        <label class="field">
+          <span>情书标题</span>
+          <input type="text" id="inputLetterTitle" maxlength="30" required />
+        </label>
+        <label class="field">
+          <span>正文内容</span>
+          <textarea id="inputLetterBody" rows="10" required></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>落款</span>
+            <input type="text" id="inputLetterSign" maxlength="30" required />
+          </label>
+          <label class="field">
+            <span>日期</span>
+            <input type="text" id="inputLetterDate" maxlength="30" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="primary-btn flex-1" type="submit">封存这封情书</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：设置与备份 -->
+  <div class="modal-backdrop hidden" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="modalSettingsHeading">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalSettingsHeading">⚙️ 小窝设置与备份</h3>
+        <button class="icon-close" type="button" data-close="modalSettings" aria-label="关闭">✕</button>
+      </div>
+      <form id="formSettings" class="modal-form">
+        <div class="field-row">
+          <label class="field">
+            <span>我的昵称</span>
+            <input type="text" id="setHisName" maxlength="12" required />
+          </label>
+          <label class="field">
+            <span>她的昵称</span>
+            <input type="text" id="setHerName" maxlength="12" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>在一起第一天</span>
+          <input type="date" id="setStartDate" required />
+        </label>
+        <button class="primary-btn full-width" type="submit">保存基础设置</button>
+      </form>
+
+      <div class="settings-divider"></div>
+      <div class="backup-box">
+        <h4>💾 数据备份（防止清缓存丢失）</h4>
+        <p class="backup-desc">所有照片、经历和随笔都保存在本地设备中。导出 JSON 备份文件发给对方或存起来，随时可以一键恢复。</p>
+        <div class="backup-actions">
+          <button class="secondary-btn" id="btnExportBackup" type="button">导出备份</button>
+          <label class="secondary-btn file-btn" for="inputImportBackup">
+            导入备份
+            <input type="file" id="inputImportBackup" accept="application/json,.json" hidden />
+          </label>
+        </div>
+        <div class="tip-pwa">
+          <strong>📱 像 APP 一样放在手机桌面：</strong>
+          <p>用手机浏览器打开后，iPhone 点「分享 → 添加到主屏幕」，安卓点「菜单 → 添加到主屏幕 / 安装应用」即可全屏使用。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：大图预览 -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="照片预览">
+    <button class="lightbox-close" id="btnCloseLightbox" type="button" aria-label="关闭预览">✕</button>
+    <img id="lightboxImg" src="" alt="照片大图" />
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/fireworks.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'puppy-love-2027-v3';
+const CACHE_NAME = 'puppy-love-2027-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './css/style.css',
   './js/data.js',
   './js/db.js',
+  './js/cloud.js',
   './js/fireworks.js',
   './js/app.js',
   './images/hero-newyear.jpg',

@@ -1,0 +1,17 @@
+{
+  "name": "puppy-newyear-love",
+  "version": "1.0.0",
+  "description": "鸡毛 & 小白 · 2027 跨年线条小狗专属情侣APP",
+  "private": true,
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

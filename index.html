@@ -25,6 +25,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="btnCloudQuick" type="button" title="双人云同步" aria-label="双人云同步">☁️</button>
         <button class="icon-btn" id="btnLaunchFireworks" type="button" title="放烟花" aria-label="放烟花">🎆</button>
         <button class="icon-btn" id="btnOpenSettings" type="button" title="设置与备份" aria-label="设置与备份">⚙️</button>
       </div>
@@ -434,6 +435,21 @@
         <h3 id="modalSettingsHeading">⚙️ 小窝设置与备份</h3>
         <button class="icon-close" type="button" data-close="modalSettings" aria-label="关闭">✕</button>
       </div>
+      <div class="backup-box" id="cloudSyncBox">
+        <h4>☁️ 双人实时云同步（电脑 ⇄ 手机）</h4>
+        <p class="backup-desc" id="cloudStatusText">未开启。你和小白输入同一个专属口令（至少 4 位），以后照片、随笔、情书、气泡情话和贴贴次数都会自动双向同步！</p>
+        <div class="wish-add-form" id="cloudConnectRow">
+          <input type="text" id="inputCloudPasscode" placeholder="输入情侣专属口令（如纪念日/暗号）" maxlength="32" />
+          <button class="primary-btn small-btn" id="btnCloudConnect" type="button">开启同步</button>
+        </div>
+        <div class="backup-actions hidden" id="cloudConnectedActions">
+          <button class="secondary-btn" id="btnCloudSyncNow" type="button">立即同步</button>
+          <button class="danger-btn" id="btnCloudDisconnect" type="button">断开同步</button>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
       <form id="formSettings" class="modal-form">
         <div class="field-row">
           <label class="field">
@@ -484,6 +500,7 @@
 
   <script src="./js/data.js"></script>
   <script src="./js/db.js"></script>
+  <script src="./js/cloud.js"></script>
   <script src="./js/fireworks.js"></script>
   <script src="./js/app.js"></script>
 </body>

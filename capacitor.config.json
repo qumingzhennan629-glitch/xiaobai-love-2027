@@ -1,0 +1,14 @@
+{
+  "appId": "com.jimao.xiaobai.love2027",
+  "appName": "小白的小窝",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#FFFBF2",
+  "android": {
+    "backgroundColor": "#FFFBF2",
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
